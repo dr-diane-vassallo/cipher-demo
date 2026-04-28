@@ -1,0 +1,1650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Cipher Experiment · CPD Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper:        #F4F1EA;
+    --paper-2:      #ECE6DA;
+    --paper-warm:   #FAF6EE;
+    --ink:          #1A2438;
+    --ink-soft:     #4A5468;
+    --ink-mute:     #8A8478;
+    --rule:         #BFB8AA;
+    --rule-soft:    #D9D2C2;
+    --brass:        #B8893B;
+    --brass-glow:   #D4A856;
+    --crimson:      #A72525;
+    --crimson-soft: #F3DDDD;
+    --forest:       #2D5F3F;
+    --forest-soft:  #DCEAE0;
+    --sky:          #5A7A9A;
+    --sky-soft:     #E2EAF1;
+    --slide-purple-light: #DDD6F3;
+    --slide-pink: #B8268F;
+    --slide-magenta: #C73AC9;
+    --slide-navy: #1F2858;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+
+  html, body {
+    margin: 0; padding: 0;
+    font-family: 'Atkinson Hyperlegible', sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    line-height: 1.5;
+  }
+
+  body {
+    background-image:
+      linear-gradient(to right, rgba(26, 36, 56, 0.025) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(26, 36, 56, 0.025) 1px, transparent 1px);
+    background-size: 24px 24px;
+    min-height: 100vh;
+  }
+
+  .page {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 32px 36px 80px;
+  }
+
+  header.masthead {
+    border-bottom: 1px solid var(--rule);
+    padding-bottom: 18px;
+    margin-bottom: 28px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    flex-wrap: wrap;
+  }
+  .masthead h1 {
+    font-family: 'Crimson Pro', serif;
+    font-weight: 600;
+    font-size: 38px;
+    line-height: 1.05;
+    margin: 0;
+    color: var(--ink);
+    letter-spacing: -0.015em;
+  }
+  .masthead h1 em {
+    font-style: italic;
+    color: var(--brass);
+    font-weight: 600;
+  }
+  .masthead .meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--ink-mute);
+    text-align: right;
+  }
+  .masthead .meta strong {
+    color: var(--ink-soft);
+    display: block;
+    margin-bottom: 2px;
+    letter-spacing: 0.18em;
+  }
+
+  nav.modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 36px;
+  }
+  .mode-btn {
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    padding: 18px 22px;
+    text-align: left;
+    cursor: pointer;
+    font-family: inherit;
+    color: var(--ink-soft);
+    transition: all 0.18s ease;
+    position: relative;
+  }
+  .mode-btn:hover {
+    background: #E5DDD0;
+    border-color: var(--brass);
+    transform: translateY(-1px);
+  }
+  .mode-btn.active {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+    box-shadow: 0 4px 16px rgba(26, 36, 56, 0.18);
+  }
+  .mode-btn .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    opacity: 0.7;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .mode-btn.active .label { color: var(--brass-glow); opacity: 1; }
+  .mode-btn .name {
+    font-family: 'Crimson Pro', serif;
+    font-size: 22px;
+    font-weight: 600;
+    font-style: italic;
+    display: block;
+    margin-bottom: 4px;
+  }
+  .mode-btn .desc { font-size: 13.5px; line-height: 1.45; opacity: 0.85; }
+  .mode-btn .icon {
+    position: absolute;
+    top: 18px;
+    right: 22px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--brass);
+    letter-spacing: 0.1em;
+    opacity: 0.4;
+  }
+  .mode-btn.active .icon { opacity: 1; color: var(--brass-glow); }
+
+  section.stage {
+    background: var(--paper-warm);
+    border: 1px solid var(--rule);
+    border-radius: 4px;
+    box-shadow: 0 1px 2px rgba(26, 36, 56, 0.04), 0 8px 24px rgba(26, 36, 56, 0.04);
+    overflow: hidden;
+  }
+
+  .stage-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    padding: 22px 32px 16px;
+    border-bottom: 1px solid var(--rule);
+    background: #FFFEF9;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .stage-head h2 {
+    font-family: 'Crimson Pro', serif;
+    font-weight: 600;
+    font-size: 24px;
+    margin: 0;
+    color: var(--ink);
+    font-style: italic;
+  }
+  .stage-head .step {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.2em;
+    color: var(--ink-mute);
+  }
+
+  .stage-body { padding: 32px; }
+
+  /* ── MODE A ───────────────────────────────────── */
+  .mode-a-content { display: none; }
+  .mode-a-content.active { display: block; }
+
+  /* The answer key strip — what you "show" the teachers in Mode A */
+  .answer-key-frame {
+    background: var(--sky-soft);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 28px 24px 22px;
+    position: relative;
+    max-width: 900px;
+    margin: 0 auto 18px;
+    box-shadow: 0 1px 2px rgba(26, 36, 56, 0.04), 0 4px 14px rgba(26, 36, 56, 0.04);
+  }
+  .answer-key-frame::before {
+    content: 'ANSWER KEY';
+    position: absolute;
+    top: -10px;
+    left: 22px;
+    background: var(--paper-warm);
+    color: var(--sky);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.22em;
+    padding: 3px 12px;
+    border: 1px solid var(--rule);
+    border-radius: 2px;
+  }
+  .answer-key-caption {
+    text-align: center;
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 18px;
+    color: var(--ink-soft);
+    margin: 0 0 18px 0;
+  }
+  .answer-grid {
+    display: grid;
+    grid-template-columns: repeat(9, 1fr);
+    gap: 10px;
+    max-width: 760px;
+    margin: 0 auto;
+  }
+  .answer-cell {
+    background: #FFF;
+    border: 1px solid var(--rule-soft);
+    border-radius: 3px;
+    padding: 12px 4px 10px;
+    text-align: center;
+  }
+  .answer-cell .digit {
+    font-family: 'Crimson Pro', serif;
+    font-size: 22px;
+    color: var(--ink);
+    font-weight: 600;
+    margin-bottom: 6px;
+    font-style: italic;
+  }
+  .answer-cell svg {
+    width: 40px; height: 40px;
+    display: block;
+    margin: 0 auto;
+  }
+  .answer-cell .cipher-stroke {
+    stroke: var(--ink-soft);
+    stroke-width: 5;
+  }
+
+  .slide-toggle-row {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin: 22px 0 28px;
+    flex-wrap: wrap;
+  }
+
+  .answer-key-frame.hidden { display: none; }
+  .slide-covered {
+    display: none;
+    max-width: 900px;
+    margin: 0 auto 18px;
+    min-height: 180px;
+    background: var(--paper-2);
+    border: 2px dashed var(--rule);
+    border-radius: 3px;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink-mute);
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 20px;
+    text-align: center;
+    padding: 32px 24px;
+  }
+  .slide-covered.shown { display: flex; }
+  .slide-covered .covered-inner { max-width: 480px; }
+  .slide-covered .covered-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin-bottom: 12px;
+    font-style: normal;
+  }
+
+  .test-panel {
+    background: #FFF;
+    border: 1px solid var(--rule);
+    border-left: 4px solid var(--sky);
+    border-radius: 0 3px 3px 0;
+    padding: 22px 26px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  .test-panel h3 {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 22px;
+    margin: 0 0 8px 0;
+    color: var(--ink);
+  }
+  .test-panel .lede {
+    margin: 0 0 16px 0;
+    color: var(--ink-soft);
+    font-size: 15px;
+  }
+  .test-display {
+    display: flex;
+    justify-content: center;
+    gap: 16px;
+    padding: 20px;
+    background: var(--paper-warm);
+    border: 1px dashed var(--rule);
+    border-radius: 3px;
+    margin: 12px 0 20px;
+  }
+  .test-display svg { width: 64px; height: 64px; }
+  .test-display .cipher-stroke {
+    stroke: var(--brass);
+    stroke-width: 5;
+  }
+  .test-input-row {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .test-input-row label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--ink-mute);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .test-input-row input {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 19px;
+    padding: 10px 14px;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    background: #FFF;
+    color: var(--ink);
+    width: 130px;
+    letter-spacing: 0.2em;
+    font-weight: 600;
+  }
+  .test-input-row input:focus {
+    outline: none;
+    border-color: var(--brass);
+    box-shadow: 0 0 0 3px rgba(184, 137, 59, 0.15);
+  }
+  .test-result {
+    margin-top: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    min-height: 22px;
+  }
+  .test-result.correct { color: var(--forest); }
+  .test-result.wrong   { color: var(--crimson); }
+  .test-result.empty   { color: var(--ink-mute); font-style: italic; }
+
+  /* ── MODE B ───────────────────────────────────── */
+  .mode-b-content { display: none; }
+  .mode-b-content.active { display: block; }
+
+  .stage-marker-row {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    position: relative;
+    max-width: 540px;
+    margin: 12px auto 32px;
+    padding: 0;
+  }
+  /* Connecting line that runs across the middle of the circles */
+  .stage-marker-row::before {
+    content: '';
+    position: absolute;
+    top: 16px;
+    left: calc(16.67% + 16px);
+    right: calc(16.67% + 16px);
+    height: 2px;
+    background: var(--rule);
+    z-index: 0;
+  }
+  .stage-marker {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+    background: transparent;
+    border: none;
+    padding: 0;
+    cursor: default;
+    opacity: 1;
+    transition: none;
+  }
+  .stage-marker .stage-num {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--paper-warm);
+    border: 2px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    color: var(--ink-mute);
+    font-weight: 600;
+    transition: all 0.3s ease;
+  }
+  .stage-marker.active .stage-num {
+    background: var(--brass);
+    border-color: var(--brass);
+    color: #FFF;
+    box-shadow: 0 0 0 4px rgba(184, 137, 59, 0.15);
+  }
+  .stage-marker.complete .stage-num {
+    background: var(--forest);
+    border-color: var(--forest);
+    color: #FFF;
+  }
+  .stage-marker .stage-name {
+    margin-top: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.16em;
+    color: var(--ink-mute);
+    font-weight: 500;
+    font-style: normal;
+    text-align: center;
+  }
+  .stage-marker.active .stage-name {
+    color: var(--brass);
+    font-weight: 700;
+  }
+  .stage-marker.complete .stage-name {
+    color: var(--forest);
+  }
+
+  .puzzle-stage {
+    background: #FFF;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 28px;
+  }
+
+  .stage-intro {
+    text-align: center;
+    margin-bottom: 24px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--rule-soft);
+  }
+  .stage-intro .stage-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin-bottom: 4px;
+  }
+  .stage-intro h3 {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 26px;
+    margin: 0 0 6px 0;
+    color: var(--ink);
+  }
+  .stage-intro p {
+    margin: 0;
+    color: var(--ink-soft);
+    font-size: 14.5px;
+  }
+
+  .round-counter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+  }
+  .round-counter .label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink-mute);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+  }
+  .round-counter .value {
+    font-family: 'Crimson Pro', serif;
+    font-size: 22px;
+    color: var(--brass);
+    font-weight: 600;
+    font-style: italic;
+  }
+
+  .puzzle-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+  @media (max-width: 760px) {
+    .puzzle-grid { grid-template-columns: 1fr; gap: 20px; }
+  }
+
+  .symbol-display {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 20px;
+    background: var(--paper-warm);
+    border: 1px dashed var(--rule);
+    border-radius: 3px;
+    min-height: 220px;
+    justify-content: center;
+  }
+  .symbol-display svg { width: 130px; height: 130px; }
+  .symbol-display .cipher-stroke {
+    stroke: var(--brass);
+    stroke-width: 5;
+  }
+  .symbol-display .small-label {
+    margin-top: 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--ink-mute);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+  }
+
+  .predictor {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 220px;
+  }
+  .predictor .prompt {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 20px;
+    color: var(--ink);
+    margin: 0 0 14px 0;
+  }
+
+  .digit-pad {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .digit-btn {
+    aspect-ratio: 1;
+    background: #FFF;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    font-family: 'Crimson Pro', serif;
+    font-size: 30px;
+    font-weight: 600;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all 0.15s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .digit-btn:hover:not(:disabled) {
+    background: var(--paper-warm);
+    border-color: var(--brass);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(26, 36, 56, 0.08);
+  }
+  .digit-btn:disabled { cursor: not-allowed; opacity: 0.4; }
+  .digit-btn.correct {
+    background: var(--forest-soft);
+    border-color: var(--forest);
+    color: var(--forest);
+    animation: pulse 0.5s ease;
+  }
+  .digit-btn.wrong {
+    background: var(--crimson-soft);
+    border-color: var(--crimson);
+    color: var(--crimson);
+    animation: shake 0.4s ease;
+  }
+  @keyframes pulse {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.08); }
+    100% { transform: scale(1); }
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+  }
+
+  .reveal-panel {
+    margin-top: 24px;
+    padding: 24px 28px;
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 3px;
+    display: none;
+  }
+  .reveal-panel.shown {
+    display: block;
+    animation: slide-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  @keyframes slide-in {
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  .reveal-panel-grid {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 28px;
+    align-items: center;
+  }
+  @media (max-width: 760px) {
+    .reveal-panel-grid { grid-template-columns: 1fr; gap: 18px; }
+  }
+  .reveal-keypad-frame {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .reveal-text-frame .reveal-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--brass-glow);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .reveal-text-frame .reveal-headline {
+    font-family: 'Crimson Pro', serif;
+    font-size: 24px;
+    font-style: italic;
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  .reveal-text-frame .reveal-headline strong {
+    color: var(--brass-glow);
+    font-style: normal;
+    font-weight: 700;
+    margin: 0 4px;
+  }
+  .reveal-text-frame .reveal-explain {
+    font-size: 14.5px;
+    color: #C9CCD4;
+    line-height: 1.55;
+  }
+
+  .keypad {
+    display: grid;
+    grid-template-columns: repeat(3, 56px);
+    grid-auto-rows: 56px;
+    gap: 10px;
+  }
+  .keypad-cell {
+    background: #2C3854;
+    border: 1px solid #3A4660;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Crimson Pro', serif;
+    font-size: 22px;
+    color: #6B7590;
+    font-weight: 600;
+    position: relative;
+  }
+  .keypad-cell.neighbour {
+    background: #44516E;
+    color: #B0B8CC;
+    border-color: #5A6783;
+  }
+
+  /* The target cell: same dark base, but cipher sides drawn ON its borders.
+     Sides indicated by data-on attributes.
+     Strokes are absolutely positioned slightly outside the cell, so that
+     clusters of cells make the cipher unmistakable on the keypad. */
+  .keypad-cell.target {
+    background: #2C3854;
+    color: #FFF;
+    border-color: #3A4660;
+  }
+  .keypad-cell.target::before,
+  .keypad-cell.target::after,
+  .keypad-cell.target .side-h,
+  .keypad-cell.target .side-v {
+    content: '';
+    position: absolute;
+    background: transparent;
+    pointer-events: none;
+  }
+  /* Top stroke */
+  .keypad-cell.target.has-top::before {
+    left: -3px; right: -3px; top: -4px; height: 5px;
+    background: var(--brass-glow);
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgba(212, 168, 86, 0.35), 0 0 8px rgba(212, 168, 86, 0.5);
+  }
+  /* Bottom stroke */
+  .keypad-cell.target.has-bottom::after {
+    left: -3px; right: -3px; bottom: -4px; height: 5px;
+    background: var(--brass-glow);
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgba(212, 168, 86, 0.35), 0 0 8px rgba(212, 168, 86, 0.5);
+  }
+  /* Left stroke (extra element since ::before/::after are taken) */
+  .keypad-cell.target .side-left {
+    position: absolute;
+    top: -3px; bottom: -3px; left: -4px; width: 5px;
+    background: var(--brass-glow);
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgba(212, 168, 86, 0.35), 0 0 8px rgba(212, 168, 86, 0.5);
+    pointer-events: none;
+  }
+  .keypad-cell.target .side-right {
+    position: absolute;
+    top: -3px; bottom: -3px; right: -4px; width: 5px;
+    background: var(--brass-glow);
+    border-radius: 2px;
+    box-shadow: 0 0 0 1px rgba(212, 168, 86, 0.35), 0 0 8px rgba(212, 168, 86, 0.5);
+    pointer-events: none;
+  }
+  /* Make the target cell's number more prominent */
+  .keypad-cell.target {
+    color: var(--brass-glow);
+    font-weight: 700;
+  }
+
+  .stage-keypad-aside {
+    background: var(--paper-2);
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 16px;
+    text-align: center;
+    margin-top: 16px;
+  }
+  .stage-keypad-aside .aside-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--brass);
+    margin-bottom: 12px;
+  }
+  .stage-keypad-aside .keypad {
+    margin: 0 auto;
+    grid-template-columns: repeat(3, 44px);
+    grid-auto-rows: 44px;
+  }
+  .stage-keypad-aside .keypad-cell {
+    background: #FFF;
+    border-color: var(--rule);
+    color: var(--ink);
+    font-size: 18px;
+  }
+
+  .continue-row {
+    margin-top: 22px;
+    text-align: center;
+  }
+
+  /* ── Stage 3: drawing ─────────────────────────── */
+  .draw-stage {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 32px;
+    align-items: start;
+  }
+  @media (max-width: 760px) {
+    .draw-stage { grid-template-columns: 1fr; }
+  }
+  .draw-target {
+    background: var(--paper-warm);
+    border: 1px dashed var(--rule);
+    border-radius: 3px;
+    padding: 32px 20px;
+    text-align: center;
+  }
+  .draw-target .target-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-mute);
+    margin-bottom: 8px;
+  }
+  .draw-target .target-digit {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-weight: 700;
+    font-size: 130px;
+    color: var(--brass);
+    line-height: 1;
+    margin: 4px 0 12px;
+  }
+  .draw-target .target-prompt {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 17px;
+    color: var(--ink);
+    margin: 0;
+  }
+
+  .draw-canvas-frame {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .draw-canvas {
+    background: #FFF;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 18px;
+  }
+  .draw-canvas svg {
+    width: 200px;
+    height: 200px;
+    display: block;
+  }
+  .draw-side {
+    fill: rgba(184, 137, 59, 0.12);
+    stroke: var(--rule);
+    stroke-width: 3;
+    stroke-dasharray: 4 4;
+    cursor: pointer;
+    transition: all 0.18s ease;
+  }
+  .draw-side:hover {
+    fill: rgba(184, 137, 59, 0.28);
+    stroke: var(--brass);
+  }
+  .draw-side.on {
+    fill: var(--brass);
+    stroke: var(--brass);
+    stroke-dasharray: none;
+  }
+  .draw-instruction {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--ink-mute);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-align: center;
+  }
+
+  /* ── Buttons ──────────────────────────────────── */
+  .btn {
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    border: 1px solid var(--ink);
+    background: var(--ink);
+    color: var(--paper);
+    padding: 12px 26px;
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+    letter-spacing: 0.02em;
+  }
+  .btn:hover { background: #2A3448; transform: translateY(-1px); }
+  .btn.brass { background: var(--brass); border-color: var(--brass); }
+  .btn.brass:hover { background: #6F571F; border-color: #6F571F; }
+  .btn.secondary {
+    background: transparent;
+    color: var(--ink);
+    border-color: var(--rule);
+  }
+  .btn.secondary:hover { border-color: var(--ink); background: var(--paper-2); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+
+  /* ── Completion ───────────────────────────────── */
+  .complete-screen {
+    display: none;
+    text-align: center;
+    padding: 50px 20px;
+  }
+  .complete-screen.shown { display: block; }
+  .complete-screen h3 {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 36px;
+    margin: 0 0 10px 0;
+    color: var(--ink);
+  }
+  .complete-screen .stats {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--ink-mute);
+    letter-spacing: 0.1em;
+    margin-bottom: 28px;
+  }
+  .complete-screen .stats strong {
+    color: var(--brass);
+    font-size: 17px;
+  }
+  .insight-box {
+    max-width: 600px;
+    margin: 0 auto 28px;
+    padding: 22px 28px;
+    background: var(--paper-warm);
+    border-left: 4px solid var(--brass);
+    border-radius: 0 3px 3px 0;
+    text-align: left;
+  }
+  .insight-box .insight-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    color: var(--brass);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+  .insight-box p {
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 19px;
+    line-height: 1.5;
+    color: var(--ink);
+    margin: 0;
+  }
+  .insight-box p strong {
+    font-style: normal;
+    font-weight: 700;
+    color: var(--brass);
+  }
+
+  .footer-note {
+    margin-top: 36px;
+    padding-top: 18px;
+    border-top: 1px solid var(--rule);
+    font-family: 'Crimson Pro', serif;
+    font-style: italic;
+    font-size: 15px;
+    color: var(--ink-mute);
+    text-align: center;
+  }
+  .footer-note strong {
+    font-style: normal;
+    font-weight: 600;
+    color: var(--brass);
+    font-family: 'Atkinson Hyperlegible', sans-serif;
+    font-size: 10.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    display: block;
+    margin-bottom: 6px;
+  }
+
+  @media (max-width: 760px) {
+    .page { padding: 18px 16px 60px; }
+    .masthead h1 { font-size: 26px; }
+    nav.modes { grid-template-columns: 1fr; }
+    .stage-body { padding: 22px 18px; }
+    .stage-marker-row { max-width: 100%; }
+    .stage-marker .stage-name { font-size: 9px; letter-spacing: 0.1em; }
+    .stage-head { flex-direction: column; align-items: flex-start; }
+  }
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="masthead">
+    <h1>The Cipher <em>Experiment</em></h1>
+    <div class="meta">
+      <strong>Live demo</strong>
+      Two pedagogies, one task
+    </div>
+  </header>
+
+  <nav class="modes" id="modes">
+    <button class="mode-btn active" data-mode="A">
+      <span class="icon">A</span>
+      <span class="label">Mode A</span>
+      <span class="name">The instant answer</span>
+      <span class="desc">Look at the slide. Now decode this without it.</span>
+    </button>
+    <button class="mode-btn" data-mode="B">
+      <span class="icon">B</span>
+      <span class="label">Mode B</span>
+      <span class="name">The productive struggle</span>
+      <span class="desc">Predict, discover the rule, then generate it yourself.</span>
+    </button>
+  </nav>
+
+  <section class="stage">
+    <div class="stage-head">
+      <h2 id="stage-title">The instant answer</h2>
+      <span class="step" id="stage-step">Study the slide</span>
+    </div>
+    <div class="stage-body">
+
+      <!-- ─────── MODE A ─────── -->
+      <div class="mode-a-content active" id="mode-a">
+
+        <div class="answer-key-frame" id="answer-key-frame">
+          <p class="answer-key-caption">Consider the following code for digits.</p>
+          <div class="answer-grid" id="answer-grid"></div>
+        </div>
+
+        <div class="slide-covered" id="slide-covered">
+          <div class="covered-inner">
+            <div class="covered-label">Slide removed</div>
+            The cipher key is no longer visible.<br>
+            Decode the sequence below from memory.
+          </div>
+        </div>
+
+        <div class="slide-toggle-row">
+          <button class="btn brass" id="hide-slide-btn">Hide the slide & test me →</button>
+          <button class="btn secondary" id="show-slide-btn" style="display: none;">↑ Bring the slide back</button>
+        </div>
+
+        <div class="test-panel" id="test-panel" style="display: none;">
+          <h3>Now decode this sequence.</h3>
+          <p class="lede">Type the three-digit number these symbols represent.</p>
+          <div class="test-display" id="test-display"></div>
+          <div class="test-input-row">
+            <label for="test-input">Your answer:</label>
+            <input type="text" id="test-input" maxlength="3" placeholder="___" inputmode="numeric">
+            <button class="btn" id="check-a-btn">Check</button>
+          </div>
+          <div class="test-result empty" id="test-result">Awaiting answer.</div>
+        </div>
+
+      </div>
+
+      <!-- ─────── MODE B ─────── -->
+      <div class="mode-b-content" id="mode-b">
+
+        <div class="stage-marker-row" id="stage-markers">
+          <div class="stage-marker active" data-stage="1">
+            <div class="stage-num">1</div>
+            <div class="stage-name">Notice the pattern</div>
+          </div>
+          <div class="stage-marker" data-stage="2">
+            <div class="stage-num">2</div>
+            <div class="stage-name">Use the pattern</div>
+          </div>
+          <div class="stage-marker" data-stage="3">
+            <div class="stage-num">3</div>
+            <div class="stage-name">Generate the pattern</div>
+          </div>
+        </div>
+
+        <div class="puzzle-stage" id="puzzle-stage" style="display: none;">
+
+          <div class="stage-intro">
+            <div class="stage-num" id="puzzle-stage-num">Stage 1 · Notice the pattern</div>
+            <h3 id="puzzle-stage-title">What digit does this symbol stand for?</h3>
+            <p id="puzzle-stage-sub">Make a guess. Each reveal will show you something about how the cipher is built.</p>
+          </div>
+
+          <div class="round-counter">
+            <div>
+              <div class="label">Round</div>
+              <div class="value"><span id="round-num">1</span> <span style="color: var(--ink-mute); font-size: 16px;">/ 6</span></div>
+            </div>
+            <div style="text-align: right;">
+              <div class="label">First-try correct</div>
+              <div class="value" id="correct-count">0</div>
+            </div>
+          </div>
+
+          <div id="puzzle-grid-wrap"></div>
+
+          <div class="reveal-panel" id="reveal-panel">
+            <div class="reveal-panel-grid">
+              <div class="reveal-keypad-frame" id="reveal-keypad-frame"></div>
+              <div class="reveal-text-frame">
+                <div class="reveal-label">The structure</div>
+                <div class="reveal-headline" id="reveal-headline"></div>
+                <div class="reveal-explain" id="reveal-explain"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="continue-row" id="continue-row" style="display: none;">
+            <button class="btn brass" id="continue-btn">Next round →</button>
+          </div>
+        </div>
+
+        <div class="puzzle-stage" id="draw-puzzle-stage" style="display: none;">
+          <div class="stage-intro">
+            <div class="stage-num">Stage 3 · Generate the pattern</div>
+            <h3>Now build the symbol yourself.</h3>
+            <p>Click each side of the square to toggle it on or off. Match the digit shown.</p>
+          </div>
+
+          <div class="draw-stage">
+            <div class="draw-target">
+              <div class="target-label">Draw the symbol for</div>
+              <div class="target-digit" id="draw-target-digit">5</div>
+              <p class="target-prompt">Use the rule you just discovered.</p>
+            </div>
+
+            <div class="draw-canvas-frame">
+              <div class="draw-canvas" id="draw-canvas"></div>
+              <div class="draw-instruction">Click each side to toggle</div>
+              <button class="btn" id="check-draw-btn">Check my drawing</button>
+            </div>
+          </div>
+
+          <div class="reveal-panel" id="draw-reveal-panel">
+            <div class="reveal-panel-grid">
+              <div class="reveal-keypad-frame" id="draw-reveal-keypad"></div>
+              <div class="reveal-text-frame">
+                <div class="reveal-label" id="draw-reveal-label">The verdict</div>
+                <div class="reveal-headline" id="draw-reveal-headline"></div>
+                <div class="reveal-explain" id="draw-reveal-explain"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="continue-row" id="draw-continue-row" style="display: none;">
+            <button class="btn brass" id="draw-continue-btn">Finish →</button>
+          </div>
+        </div>
+
+        <div class="complete-screen" id="complete-screen">
+          <h3>You have the rule.</h3>
+          <div class="stats"><strong id="final-correct">0</strong> of <strong>6</strong> correct on first attempt</div>
+          <div class="insight-box">
+            <div class="insight-label">For the teachers in the room</div>
+            <p id="insight-text"></p>
+          </div>
+          <button class="btn secondary" id="restart-btn">Run Mode B again</button>
+        </div>
+
+      </div>
+
+    </div>
+  </section>
+
+  <p class="footer-note">
+    <strong>The point</strong>
+    Mode A teaches the symbols. Mode B teaches the structure.<br>
+    Only one of them survives once the test is over.
+  </p>
+
+</div>
+
+<script>
+const CIPHER = {
+  1: { sides: ['right', 'bottom'],            row: 0, col: 0 },
+  2: { sides: ['right', 'bottom', 'left'],    row: 0, col: 1 },
+  3: { sides: ['bottom', 'left'],             row: 0, col: 2 },
+  4: { sides: ['top', 'right', 'bottom'],     row: 1, col: 0 },
+  5: { sides: ['top', 'right', 'bottom', 'left'], row: 1, col: 1 },
+  6: { sides: ['top', 'bottom', 'left'],      row: 1, col: 2 },
+  7: { sides: ['top', 'right'],               row: 2, col: 0 },
+  8: { sides: ['top', 'right', 'left'],       row: 2, col: 1 },
+  9: { sides: ['top', 'left'],                row: 2, col: 2 },
+};
+
+function cipherSvg(digit) {
+  const sides = CIPHER[digit].sides;
+  const lines = [];
+  const a = 12, b = 88;
+  if (sides.includes('top'))    lines.push(`<line class="cipher-stroke" x1="${a-2.5}" y1="${a}" x2="${b+2.5}" y2="${a}"/>`);
+  if (sides.includes('right'))  lines.push(`<line class="cipher-stroke" x1="${b}" y1="${a-2.5}" x2="${b}" y2="${b+2.5}"/>`);
+  if (sides.includes('bottom')) lines.push(`<line class="cipher-stroke" x1="${a-2.5}" y1="${b}" x2="${b+2.5}" y2="${b}"/>`);
+  if (sides.includes('left'))   lines.push(`<line class="cipher-stroke" x1="${a}" y1="${a-2.5}" x2="${a}" y2="${b+2.5}"/>`);
+  return `<svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">${lines.join('')}</svg>`;
+}
+
+function keypadHtml(digit) {
+  const target = CIPHER[digit];
+  const cells = [];
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 3; col++) {
+      const d = row * 3 + col + 1;
+      let cls = 'keypad-cell';
+      let inner = String(d);
+      if (d === digit) {
+        cls += ' target';
+        // Add side classes for top/bottom (handled by ::before/::after)
+        target.sides.forEach(s => { cls += ' has-' + s; });
+        // Add left/right stroke elements (since ::before/::after are taken by top/bottom)
+        const leftEl  = target.sides.includes('left')  ? '<span class="side-left"></span>'  : '';
+        const rightEl = target.sides.includes('right') ? '<span class="side-right"></span>' : '';
+        inner = leftEl + rightEl + d;
+      } else {
+        const dr = Math.abs(row - target.row);
+        const dc = Math.abs(col - target.col);
+        if ((dr === 1 && dc === 0) || (dr === 0 && dc === 1)) cls += ' neighbour';
+      }
+      cells.push(`<div class="${cls}">${inner}</div>`);
+    }
+  }
+  return `<div class="keypad">${cells.join('')}</div>`;
+}
+
+// ── Mode switching ─────────────────────────────────
+let currentMode = 'A';
+
+document.querySelectorAll('.mode-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const mode = btn.dataset.mode;
+    if (mode === currentMode) return;
+    currentMode = mode;
+
+    document.querySelectorAll('.mode-btn').forEach(b => b.classList.toggle('active', b.dataset.mode === mode));
+    document.getElementById('mode-a').classList.toggle('active', mode === 'A');
+    document.getElementById('mode-b').classList.toggle('active', mode === 'B');
+
+    document.getElementById('stage-title').textContent =
+      mode === 'A' ? 'The instant answer' : 'The productive struggle';
+    document.getElementById('stage-step').textContent =
+      mode === 'A' ? 'Study the slide' : 'Predict → discover → generate';
+
+    if (mode === 'B') startModeB();
+    if (mode === 'A') resetModeA();
+  });
+});
+
+// ── Mode A ────────────────────────────────────────
+const TEST_NUMBER = [4, 7, 2];
+const TEST_NUMBER_STR = TEST_NUMBER.join('');
+
+function buildModeA() {
+  const grid = document.getElementById('answer-grid');
+  grid.innerHTML = '';
+  for (let d = 1; d <= 9; d++) {
+    const cell = document.createElement('div');
+    cell.className = 'answer-cell';
+    cell.innerHTML = `<div class="digit">${d}</div>${cipherSvg(d)}`;
+    grid.appendChild(cell);
+  }
+
+  const testDisplay = document.getElementById('test-display');
+  testDisplay.innerHTML = TEST_NUMBER.map(d => cipherSvg(d)).join('');
+}
+
+function resetModeA() {
+  document.getElementById('answer-key-frame').classList.remove('hidden');
+  document.getElementById('slide-covered').classList.remove('shown');
+  document.getElementById('hide-slide-btn').style.display = '';
+  document.getElementById('show-slide-btn').style.display = 'none';
+  document.getElementById('test-panel').style.display = 'none';
+  document.getElementById('test-input').value = '';
+  const result = document.getElementById('test-result');
+  result.className = 'test-result empty';
+  result.textContent = 'Awaiting answer.';
+  document.getElementById('stage-step').textContent = 'Study the slide';
+}
+
+document.getElementById('hide-slide-btn').addEventListener('click', () => {
+  document.getElementById('answer-key-frame').classList.add('hidden');
+  document.getElementById('slide-covered').classList.add('shown');
+  document.getElementById('hide-slide-btn').style.display = 'none';
+  document.getElementById('show-slide-btn').style.display = '';
+  document.getElementById('test-panel').style.display = 'block';
+  document.getElementById('stage-step').textContent = 'Now decode without it';
+  setTimeout(() => document.getElementById('test-input').focus(), 100);
+});
+
+document.getElementById('show-slide-btn').addEventListener('click', resetModeA);
+
+document.getElementById('check-a-btn').addEventListener('click', checkModeA);
+document.getElementById('test-input').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') checkModeA();
+});
+
+function checkModeA() {
+  const val = document.getElementById('test-input').value.trim();
+  const result = document.getElementById('test-result');
+  if (!val) {
+    result.className = 'test-result empty';
+    result.textContent = 'Awaiting answer.';
+    return;
+  }
+  if (val === TEST_NUMBER_STR) {
+    result.className = 'test-result correct';
+    result.textContent = `✓ Correct. The sequence is ${TEST_NUMBER_STR}.`;
+  } else {
+    result.className = 'test-result wrong';
+    result.textContent = `✗ Not quite. The sequence is ${TEST_NUMBER_STR}.`;
+  }
+}
+
+// ── Mode B ────────────────────────────────────────
+const STAGE_INTROS = {
+  1: {
+    num: 'Stage 1 · Notice the pattern',
+    title: 'What digit does this symbol stand for?',
+    sub: 'Make a guess. After each round, the keypad will show you something.',
+  },
+  2: {
+    num: 'Stage 2 · Use the pattern',
+    title: 'Now you have the keypad. Use it.',
+    sub: 'The rule should be visible to you now. Decode each symbol by finding it on the keypad.',
+  },
+};
+
+const STAGE_REVEALS = {
+  1: [
+    {
+      headline: digit => `It was <strong>${digit}</strong>.`,
+      explain: digit => `Look at the highlighted cell on the keypad. The brass strokes on its borders are the symbol. They face the digit's neighbours. The missing sides face the outside of the keypad.`,
+    },
+    {
+      headline: digit => `<strong>${digit}</strong> — same rule again.`,
+      explain: digit => `The strokes drawn around this cell on the keypad are exactly the symbol you saw. Are you starting to see how it works?`,
+    },
+    {
+      headline: digit => `<strong>${digit}</strong>. The pattern is now visible.`,
+      explain: digit => `Every digit's symbol = the borders of its cell that face other cells. That's the whole rule. Stage 2 will let you use it.`,
+    },
+  ],
+  2: [
+    {
+      headline: digit => `<strong>${digit}</strong>. The keypad gives you the answer.`,
+      explain: digit => `You don't need to memorise the symbol. You locate the digit on the keypad and read off its neighbours.`,
+    },
+    {
+      headline: digit => `<strong>${digit}</strong>. Once more.`,
+      explain: digit => `The cipher has stopped being nine separate facts. It is one rule applied nine times.`,
+    },
+  ],
+};
+
+const FINAL_INSIGHTS = {
+  high:    "Notice what just happened. By Stage 2 you stopped guessing — you started <strong>seeing the structure</strong>. That moment, when isolated facts become a rule, is the moment learning actually occurs. AI gives the answer. This gave you the rule. The rule transfers. The answer doesn't.",
+  medium:  "Some rounds you got wrong. Each wrong answer made the next reveal more useful — your brain was looking harder for the explanation. That is <strong>productive struggle</strong> in action. An AI shortcut would have skipped the most valuable cognitive step.",
+  low:     "Even the rounds you got wrong did real work. Wrong predictions force a brain to look harder at the explanation that follows. <strong>The friction is the lesson.</strong> Compare this to Mode A — you saw the answers, then forgot them. Here, you have the rule.",
+};
+
+let modeBRounds = [];
+let modeBIndex = 0;
+let modeBCorrectFirstTry = 0;
+let modeBHasGuessedThisRound = false;
+let stage1Index = 0;
+let stage2Index = 0;
+
+function startModeB() {
+  const corners = [1, 3, 7, 9];
+  const edges = [2, 4, 6, 8];
+
+  // Stage 1: a corner, an edge, then 5 (centre)
+  // This sequencing is deliberate — corner first (max info from "outside" sides),
+  // then edge (shows the rule extending), then 5 (the closed-square reveal completes it)
+  const stage1 = [
+    corners[Math.floor(Math.random() * 4)],
+    edges[Math.floor(Math.random() * 4)],
+    5,
+  ];
+
+  // Stage 2 + 3: pick from remaining digits
+  const used = new Set(stage1);
+  const remaining = [1,2,3,4,5,6,7,8,9].filter(d => !used.has(d));
+  for (let i = remaining.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [remaining[i], remaining[j]] = [remaining[j], remaining[i]];
+  }
+
+  modeBRounds = [
+    { stage: 1, digit: stage1[0] },
+    { stage: 1, digit: stage1[1] },
+    { stage: 1, digit: stage1[2] },
+    { stage: 2, digit: remaining[0] },
+    { stage: 2, digit: remaining[1] },
+    { stage: 3, digit: remaining[2] },
+  ];
+
+  modeBIndex = 0;
+  modeBCorrectFirstTry = 0;
+  stage1Index = 0;
+  stage2Index = 0;
+
+  document.getElementById('complete-screen').classList.remove('shown');
+  showRound();
+}
+
+function updateStageMarkers(activeStage) {
+  document.querySelectorAll('.stage-marker').forEach(m => {
+    const s = parseInt(m.dataset.stage);
+    m.classList.toggle('active', s === activeStage);
+    m.classList.toggle('complete', s < activeStage);
+  });
+}
+
+function showRound() {
+  const round = modeBRounds[modeBIndex];
+
+  if (round.stage === 3) {
+    showDrawStage();
+    return;
+  }
+
+  document.getElementById('puzzle-stage').style.display = 'block';
+  document.getElementById('draw-puzzle-stage').style.display = 'none';
+
+  updateStageMarkers(round.stage);
+
+  const intro = STAGE_INTROS[round.stage];
+  document.getElementById('puzzle-stage-num').textContent = intro.num;
+  document.getElementById('puzzle-stage-title').textContent = intro.title;
+  document.getElementById('puzzle-stage-sub').textContent = intro.sub;
+
+  document.getElementById('round-num').textContent = modeBIndex + 1;
+  document.getElementById('correct-count').textContent = modeBCorrectFirstTry;
+
+  const wrap = document.getElementById('puzzle-grid-wrap');
+  if (round.stage === 1) {
+    wrap.innerHTML = `
+      <div class="puzzle-grid">
+        <div class="symbol-display">
+          ${cipherSvg(round.digit)}
+          <div class="small-label">Predict the digit</div>
+        </div>
+        <div class="predictor">
+          <p class="prompt">Tap the digit you think it represents.</p>
+          <div class="digit-pad" id="digit-pad"></div>
+        </div>
+      </div>
+    `;
+  } else {
+    wrap.innerHTML = `
+      <div class="puzzle-grid">
+        <div>
+          <div class="symbol-display">
+            ${cipherSvg(round.digit)}
+            <div class="small-label">Decode using the keypad</div>
+          </div>
+          <div class="stage-keypad-aside">
+            <div class="aside-label">The keypad</div>
+            <div class="keypad">
+              ${[1,2,3,4,5,6,7,8,9].map(d => `<div class="keypad-cell">${d}</div>`).join('')}
+            </div>
+          </div>
+        </div>
+        <div class="predictor">
+          <p class="prompt">Find the digit on the keypad whose neighbours match these strokes.</p>
+          <div class="digit-pad" id="digit-pad"></div>
+        </div>
+      </div>
+    `;
+  }
+
+  const pad = document.getElementById('digit-pad');
+  for (let d = 1; d <= 9; d++) {
+    const btn = document.createElement('button');
+    btn.className = 'digit-btn';
+    btn.textContent = d;
+    btn.dataset.digit = d;
+    btn.addEventListener('click', () => guessDigit(d));
+    pad.appendChild(btn);
+  }
+
+  document.getElementById('reveal-panel').classList.remove('shown');
+  document.getElementById('continue-row').style.display = 'none';
+  modeBHasGuessedThisRound = false;
+}
+
+function guessDigit(guessed) {
+  const round = modeBRounds[modeBIndex];
+  const correct = round.digit;
+  const buttons = document.querySelectorAll('.digit-btn');
+  const guessedBtn = buttons[guessed - 1];
+
+  if (guessed === correct) {
+    if (!modeBHasGuessedThisRound) modeBCorrectFirstTry++;
+    guessedBtn.classList.add('correct');
+    buttons.forEach(b => b.disabled = true);
+    showReveal(correct, true);
+    modeBHasGuessedThisRound = true;
+  } else {
+    guessedBtn.classList.add('wrong');
+    guessedBtn.disabled = true;
+    modeBHasGuessedThisRound = true;
+    const wrongCount = document.querySelectorAll('.digit-btn.wrong').length;
+    if (wrongCount >= 3) {
+      buttons.forEach(b => b.disabled = true);
+      showReveal(correct, false);
+    }
+  }
+
+  document.getElementById('correct-count').textContent = modeBCorrectFirstTry;
+}
+
+function showReveal(digit, gotItRight) {
+  const round = modeBRounds[modeBIndex];
+  const stageReveals = STAGE_REVEALS[round.stage];
+  const idx = round.stage === 1 ? stage1Index : stage2Index;
+  const reveal = stageReveals[idx];
+
+  document.getElementById('reveal-keypad-frame').innerHTML = keypadHtml(digit);
+
+  const prefix = gotItRight ? '' : 'Not quite — ';
+  document.getElementById('reveal-headline').innerHTML = prefix + reveal.headline(digit);
+  document.getElementById('reveal-explain').textContent = reveal.explain(digit);
+  document.getElementById('reveal-panel').classList.add('shown');
+  document.getElementById('continue-row').style.display = 'block';
+
+  if (round.stage === 1) stage1Index++;
+  else stage2Index++;
+}
+
+document.getElementById('continue-btn').addEventListener('click', () => {
+  modeBIndex++;
+  if (modeBIndex >= modeBRounds.length) {
+    showComplete();
+  } else {
+    showRound();
+  }
+});
+
+// ── Stage 3 — drawing ─────────────────────────────
+let drawTargetDigit = null;
+let drawState = { top: false, right: false, bottom: false, left: false };
+
+function showDrawStage() {
+  const round = modeBRounds[modeBIndex];
+  drawTargetDigit = round.digit;
+  drawState = { top: false, right: false, bottom: false, left: false };
+
+  updateStageMarkers(3);
+
+  document.getElementById('puzzle-stage').style.display = 'none';
+  document.getElementById('draw-puzzle-stage').style.display = 'block';
+  document.getElementById('draw-target-digit').textContent = drawTargetDigit;
+
+  buildDrawCanvas();
+
+  document.getElementById('draw-reveal-panel').classList.remove('shown');
+  document.getElementById('draw-continue-row').style.display = 'none';
+  document.getElementById('check-draw-btn').disabled = false;
+}
+
+function buildDrawCanvas() {
+  const canvas = document.getElementById('draw-canvas');
+  const a = 12, b = 88, t = 10;
+  canvas.innerHTML = `
+    <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+      <rect x="${a}" y="${a}" width="${b-a}" height="${b-a}"
+            fill="none" stroke="rgba(26,36,56,0.06)" stroke-width="1"/>
+      <rect class="draw-side ${drawState.top ? 'on' : ''}" data-side="top"
+            x="${a-2}" y="${a-t/2}" width="${(b-a)+4}" height="${t}" rx="2"/>
+      <rect class="draw-side ${drawState.right ? 'on' : ''}" data-side="right"
+            x="${b-t/2}" y="${a-2}" width="${t}" height="${(b-a)+4}" rx="2"/>
+      <rect class="draw-side ${drawState.bottom ? 'on' : ''}" data-side="bottom"
+            x="${a-2}" y="${b-t/2}" width="${(b-a)+4}" height="${t}" rx="2"/>
+      <rect class="draw-side ${drawState.left ? 'on' : ''}" data-side="left"
+            x="${a-t/2}" y="${a-2}" width="${t}" height="${(b-a)+4}" rx="2"/>
+    </svg>
+  `;
+  canvas.querySelectorAll('.draw-side').forEach(el => {
+    el.addEventListener('click', () => {
+      const side = el.dataset.side;
+      drawState[side] = !drawState[side];
+      el.classList.toggle('on', drawState[side]);
+    });
+  });
+}
+
+document.getElementById('check-draw-btn').addEventListener('click', () => {
+  const target = CIPHER[drawTargetDigit];
+  const targetSet = new Set(target.sides);
+  const drawn = new Set(Object.keys(drawState).filter(k => drawState[k]));
+  const same = (targetSet.size === drawn.size) && [...targetSet].every(s => drawn.has(s));
+
+  if (same) {
+    if (!modeBHasGuessedThisRound) modeBCorrectFirstTry++;
+    modeBHasGuessedThisRound = true;
+    showDrawReveal(true);
+  } else {
+    showDrawReveal(false);
+  }
+
+  document.getElementById('check-draw-btn').disabled = true;
+});
+
+function showDrawReveal(correct) {
+  document.getElementById('draw-reveal-keypad').innerHTML = keypadHtml(drawTargetDigit);
+  document.getElementById('draw-reveal-label').textContent = correct ? 'You generated the rule' : 'Almost — look at the keypad';
+
+  if (correct) {
+    document.getElementById('draw-reveal-headline').innerHTML =
+      `Yes — that's <strong>${drawTargetDigit}</strong>.`;
+    document.getElementById('draw-reveal-explain').textContent =
+      `You didn't memorise this. You produced it. That is the difference between knowing the answer and owning the rule.`;
+  } else {
+    const target = CIPHER[drawTargetDigit];
+    document.getElementById('draw-reveal-headline').innerHTML =
+      `<strong>${drawTargetDigit}</strong> needs the sides facing its keypad neighbours.`;
+    document.getElementById('draw-reveal-explain').textContent =
+      `Look at where ${drawTargetDigit} sits on the keypad. The drawn sides should be: ${target.sides.join(', ')}. The missing sides face the outside.`;
+    drawState = { top: false, right: false, bottom: false, left: false };
+    target.sides.forEach(s => drawState[s] = true);
+    buildDrawCanvas();
+  }
+
+  document.getElementById('draw-reveal-panel').classList.add('shown');
+  document.getElementById('draw-continue-row').style.display = 'block';
+}
+
+document.getElementById('draw-continue-btn').addEventListener('click', () => {
+  showComplete();
+});
+
+function showComplete() {
+  document.getElementById('puzzle-stage').style.display = 'none';
+  document.getElementById('draw-puzzle-stage').style.display = 'none';
+
+  document.querySelectorAll('.stage-marker').forEach(m => {
+    m.classList.remove('active');
+    m.classList.add('complete');
+  });
+
+  const screen = document.getElementById('complete-screen');
+  screen.classList.add('shown');
+  document.getElementById('final-correct').textContent = modeBCorrectFirstTry;
+
+  let key;
+  if (modeBCorrectFirstTry >= 5) key = 'high';
+  else if (modeBCorrectFirstTry >= 3) key = 'medium';
+  else key = 'low';
+  document.getElementById('insight-text').innerHTML = FINAL_INSIGHTS[key];
+}
+
+document.getElementById('restart-btn').addEventListener('click', () => startModeB());
+
+buildModeA();
+</script>
+</body>
+</html>
